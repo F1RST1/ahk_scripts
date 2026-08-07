@@ -1,17 +1,15 @@
 #Requires AutoHotkey v2.0
 
 !F5:: {
-    ; Stop the Windows Explorer shell and wait until it exits
-    RunWait(
-        A_ComSpec ' /c taskkill.exe /F /IM explorer.exe',
-        ,
-        'Hide'
-    )
+    ; Close every Explorer process
+    ProcessClose("explorer.exe")
 
-    ; Restart the Explorer shell
-    Run(
-        A_ComSpec ' /c start "" explorer.exe',
-        ,
-        'Hide'
-    )
+    ; Wait up to 5 seconds until Explorer is really gone
+    if !ProcessWaitClose("explorer.exe", 5) {
+        MsgBox "explorer.exe did not exit completely."
+        return
+    }
+
+    ; Start Explorer only after the old process has exited
+    Run(A_WinDir "\explorer.exe")
 }
